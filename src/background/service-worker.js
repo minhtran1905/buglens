@@ -61,29 +61,12 @@ async function stopRecording(tabId, bugDescription) {
   const session = await getActiveSession();
   if (!session) return null;
 
-  // If user described a bug at stop time, append it as a bug step
+  // If user described a bug at stop time, add it to the bugs list (no extra step)
   if (bugDescription) {
-    const bugStep = {
-      id: `step_${Date.now()}`,
-      type: 'bug_mark',
-      description: `Bug marked: ${bugDescription}`,
-      isBug: true,
-      bugDescription,
-      url: session.startUrl,
-      timestamp: Date.now(),
-    };
-    session.steps.push(bugStep);
     session.bugs.push({
       stepIndex: session.steps.length - 1,
       description: bugDescription,
     });
-
-    // Take a final screenshot
-    const screenshot = await captureScreenshotImmediate();
-    if (screenshot) {
-      session.screenshots[bugStep.id] = screenshot;
-    }
-
     await saveActiveSession(session);
   }
 
