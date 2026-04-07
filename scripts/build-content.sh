@@ -29,6 +29,11 @@ OUT="src/content/content-bundle.js"
   sed '/^import /d; /^export /s/^export //;' src/content/ui-bug-dialog.js
   echo ""
 
+  # 3b. UI Stop Dialog
+  echo "// --- content/ui-stop-dialog.js ---"
+  sed '/^import /d; /^export /s/^export //;' src/content/ui-stop-dialog.js
+  echo ""
+
   # 4. UI Badge
   echo "// --- content/ui-badge.js ---"
   sed '/^import /d; /^export /s/^export //;' src/content/ui-badge.js
