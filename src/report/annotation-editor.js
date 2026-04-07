@@ -190,6 +190,7 @@ export class AnnotationEditor {
   }
 
   _pushHistory() {
+    if (!this.drawCanvas.width || !this.drawCanvas.height) return;
     const data = this.drawCtx.getImageData(0, 0, this.drawCanvas.width, this.drawCanvas.height);
     this.history.push(data);
     if (this.history.length > MAX_HISTORY) {
