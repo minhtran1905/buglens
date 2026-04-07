@@ -238,7 +238,11 @@ export class AnnotationEditor {
   }
 
   _onMouseDown(e) {
+    // Don't start drawing if clicking on the text input
+    if (this.textInput && this.textInput.contains(e.target)) return;
+
     if (this.currentTool === TOOLS.TEXT) {
+      e.preventDefault();
       this._placeTextInput(e);
       return;
     }
@@ -348,11 +352,12 @@ export class AnnotationEditor {
   }
 
   _placeTextInput(e) {
+    // Commit any existing text input first
     if (this.textInput) {
-      this.textInput.remove();
-      this.textInput = null;
+      this._commitTextInput();
     }
 
+    const canvasPos = this._getCanvasPos(e);
     const rect = this.drawCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -362,17 +367,26 @@ export class AnnotationEditor {
     input.className = 'annotation-text-input';
     input.style.left = `${x}px`;
     input.style.top = `${y}px`;
+    input.style.position = 'absolute';
+    input.style.zIndex = '10';
     input.placeholder = 'Type text...';
+    // Stop mousedown from propagating so canvas doesn't steal focus
+    input.addEventListener('mousedown', (ev) => ev.stopPropagation());
 
     const wrapper = this.drawCanvas.parentElement;
     wrapper.appendChild(input);
-    input.focus();
     this.textInput = input;
+    this._textCanvasPos = canvasPos;
 
+    // Delay focus so it happens after the current mousedown event completes
+    setTimeout(() => input.focus(), 0);
+
+    let committed = false;
     const commitText = () => {
+      if (committed) return;
+      committed = true;
       const text = input.value.trim();
       if (text) {
-        const canvasPos = this._getCanvasPos(e);
         const ctx = this.drawCtx;
         ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, sans-serif';
         const metrics = ctx.measureText(text);
@@ -391,20 +405,31 @@ export class AnnotationEditor {
 
         this._pushHistory();
       }
-      input.remove();
+      if (input.parentElement) input.remove();
       this.textInput = null;
     };
 
     input.addEventListener('keydown', (ev) => {
+      ev.stopPropagation(); // Prevent Escape from closing the whole editor
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commitText();
       } else if (ev.key === 'Escape') {
-        input.remove();
+        committed = true;
+        if (input.parentElement) input.remove();
         this.textInput = null;
       }
     });
 
-    input.addEventListener('blur', commitText);
+    input.addEventListener('blur', () => {
+      // Small delay to allow click-to-commit vs accidental blur
+      setTimeout(() => commitText(), 100);
+    });
+  }
+
+  _commitTextInput() {
+    if (!this.textInput) return;
+    // Trigger blur which will commit
+    this.textInput.blur();
   }
 }

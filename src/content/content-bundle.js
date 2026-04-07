@@ -973,9 +973,10 @@ function requestStop() {
     }
     chrome.runtime.sendMessage(msg, (response) => {
       if (response?.sessionId) {
-        chrome.tabs.create({
-          url: chrome.runtime.getURL(`src/report/report.html?session=${response.sessionId}`),
-        });
+        window.open(
+          chrome.runtime.getURL(`src/report/report.html?session=${response.sessionId}`),
+          '_blank'
+        );
       }
     });
     // Cleanup UI immediately
