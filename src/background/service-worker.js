@@ -54,12 +54,38 @@ async function startRecording(tabId) {
   return session.id;
 }
 
-async function stopRecording(tabId) {
+async function stopRecording(tabId, bugDescription) {
   isRecording = false;
   stopNetworkMonitor();
 
   const session = await getActiveSession();
   if (!session) return null;
+
+  // If user described a bug at stop time, append it as a bug step
+  if (bugDescription) {
+    const bugStep = {
+      id: `step_${Date.now()}`,
+      type: 'bug_mark',
+      description: `Bug marked: ${bugDescription}`,
+      isBug: true,
+      bugDescription,
+      url: session.startUrl,
+      timestamp: Date.now(),
+    };
+    session.steps.push(bugStep);
+    session.bugs.push({
+      stepIndex: session.steps.length - 1,
+      description: bugDescription,
+    });
+
+    // Take a final screenshot
+    const screenshot = await captureScreenshotImmediate();
+    if (screenshot) {
+      session.screenshots[bugStep.id] = screenshot;
+    }
+
+    await saveActiveSession(session);
+  }
 
   session.endTime = Date.now();
 
@@ -109,12 +135,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       case MSG.STOP_RECORDING: {
         const targetTabId = message.tabId || tabId;
+        const bugDesc = message.bugDescription || null;
         if (!targetTabId) {
           const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-          const result = await stopRecording(activeTab?.id);
+          const result = await stopRecording(activeTab?.id, bugDesc);
           sendResponse({ ok: true, ...result });
         } else {
-          const result = await stopRecording(targetTabId);
+          const result = await stopRecording(targetTabId, bugDesc);
           sendResponse({ ok: true, ...result });
         }
         break;
@@ -205,6 +232,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case MSG.DELETE_SESSION: {
         await deleteSession(message.sessionId);
         sendResponse({ ok: true });
+        break;
+      }
+
+      case MSG.UPDATE_SESSION: {
+        const existing = await getSessionById(message.sessionId);
+        if (existing && message.updates) {
+          if (message.updates.screenshots && existing.fullSession) {
+            Object.assign(existing.fullSession.screenshots, message.updates.screenshots);
+            existing.report = generateReport(existing.fullSession);
+          }
+          await saveSessionToHistory(existing);
+          sendResponse({ ok: true, report: existing.report });
+        } else {
+          sendResponse({ ok: false, error: 'Session not found' });
+        }
         break;
       }
 
