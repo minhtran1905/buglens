@@ -1,0 +1,27 @@
+/* Host elements for Shadow DOM — positioned fixed so they float over page content */
+#bug-capture-badge-host {
+  position: fixed !important;
+  bottom: 16px !important;
+  right: 16px !important;
+  z-index: 2147483647 !important;
+  all: initial !important;
+}
+
+#bug-capture-sidebar-host {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  height: 100vh !important;
+  z-index: 2147483646 !important;
+  all: initial !important;
+}
+
+#bug-capture-dialog-host {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647 !important;
+  all: initial !important;
+}
