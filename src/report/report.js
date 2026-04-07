@@ -1,4 +1,5 @@
 import { MSG } from '../shared/constants.js';
+import { AnnotationEditor } from './annotation-editor.js';
 
 const reportPreview = document.getElementById('report-preview');
 const reportRaw = document.getElementById('report-raw');
@@ -9,20 +10,24 @@ const btnDownload = document.getElementById('btn-download');
 const toast = document.getElementById('toast');
 
 let currentReport = '';
+let currentSessionId = '';
+let editor = null;
 
 // --- Init ---
 
 async function init() {
   const params = new URLSearchParams(window.location.search);
-  const sessionId = params.get('session');
+  currentSessionId = params.get('session');
 
-  if (!sessionId) {
+  if (!currentSessionId) {
     showError('No session ID provided.');
     return;
   }
 
+  editor = new AnnotationEditor();
+
   try {
-    const response = await sendMessage({ type: MSG.GET_REPORT, sessionId });
+    const response = await sendMessage({ type: MSG.GET_REPORT, sessionId: currentSessionId });
 
     if (!response?.report) {
       showError('Session not found.');
@@ -32,11 +37,50 @@ async function init() {
     currentReport = response.report;
     loading.classList.add('hidden');
 
-    reportPreview.innerHTML = markdownToHtml(currentReport);
-    reportRaw.textContent = currentReport;
+    renderReport();
   } catch (err) {
     showError(`Failed to load report: ${err.message}`);
   }
+}
+
+function renderReport() {
+  reportPreview.innerHTML = markdownToHtml(currentReport);
+  reportRaw.textContent = currentReport;
+
+  // Make screenshots clickable for annotation
+  reportPreview.querySelectorAll('img').forEach(img => {
+    img.title = 'Click to annotate';
+    img.addEventListener('click', () => {
+      const dataUrl = img.src;
+      const altMatch = img.alt.match(/Step (\d+)/);
+      const stepNum = altMatch ? parseInt(altMatch[1]) : null;
+
+      editor.open(dataUrl, async (newDataUrl) => {
+        // Save annotated screenshot
+        img.src = newDataUrl;
+
+        // Update session in IndexedDB
+        if (stepNum !== null) {
+          const response = await sendMessage({
+            type: MSG.UPDATE_SESSION,
+            sessionId: currentSessionId,
+            updates: {
+              screenshots: { [`step_${stepNum}`]: newDataUrl },
+            },
+          });
+
+          if (response?.report) {
+            currentReport = response.report;
+            reportRaw.textContent = currentReport;
+          }
+        }
+
+        showToast('Screenshot updated!');
+      }, () => {
+        // Cancel — do nothing
+      });
+    });
+  });
 }
 
 // --- Tabs ---
