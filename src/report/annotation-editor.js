@@ -123,7 +123,7 @@ export class AnnotationEditor {
 
     this.drawCanvas = document.createElement('canvas');
     this.drawCanvas.className = 'overlay-canvas';
-    this.drawCtx = this.drawCanvas.getContext('2d');
+    this.drawCtx = this.drawCanvas.getContext('2d', { willReadFrequently: true });
 
     wrapper.appendChild(this.bgCanvas);
     wrapper.appendChild(this.drawCanvas);
