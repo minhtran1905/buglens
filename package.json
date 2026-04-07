@@ -1,0 +1,9 @@
+{
+  "name": "bug-capture-extension",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Chrome extension for capturing bugs and generating reports",
+  "scripts": {
+    "test": "node tests/storage.test.js"
+  }
+}
