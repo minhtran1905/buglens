@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Bug Capture",
+  "name": "BugLens",
   "version": "1.0.0",
-  "description": "Auto-capture browser interactions and generate AI-friendly bug reports",
+  "description": "BugLens — Auto-capture browser interactions and generate AI-friendly bug reports",
   "permissions": [
     "activeTab",
     "storage",
