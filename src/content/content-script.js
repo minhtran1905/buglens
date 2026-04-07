@@ -71,7 +71,7 @@ function installConsoleCapture() {
 function onClickCapture(event) {
   if (!isRecording) return;
   const el = event.target;
-  if (el.closest?.('#bug-capture-badge-host') || el.closest?.('#bug-capture-sidebar-host') || el.closest?.('#bug-capture-dialog-host')) {
+  if (el.closest?.('#bug-capture-badge-host') || el.closest?.('#bug-capture-sidebar-host') || el.closest?.('#bug-capture-dialog-host') || el.closest?.('#bug-capture-stop-dialog-host')) {
     return;
   }
 
