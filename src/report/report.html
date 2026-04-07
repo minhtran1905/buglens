@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bug Report — Bug Capture</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <h1>Bug Report</h1>
+      <div class="actions">
+        <button id="btn-copy" class="btn btn-primary">Copy to Clipboard</button>
+        <button id="btn-download" class="btn btn-secondary">Download .md</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">Loading report...</div>
+    <div id="error" class="error hidden"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="preview">Preview</button>
+      <button class="tab" data-tab="raw">Raw Markdown</button>
+    </div>
+
+    <div id="tab-preview" class="tab-content active">
+      <div id="report-preview" class="report-preview"></div>
+    </div>
+
+    <div id="tab-raw" class="tab-content">
+      <pre id="report-raw" class="report-raw"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  <script src="report.js" type="module"></script>
+</body>
+</html>
