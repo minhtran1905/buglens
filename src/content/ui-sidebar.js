@@ -95,7 +95,7 @@ export function initSidebar() {
   });
 
   sidebarRoot.getElementById('sidebar-stop').addEventListener('click', () => {
-    chrome.runtime.sendMessage({ type: MSG.STOP_RECORDING });
+    if (window.__bugCapture_requestStop) window.__bugCapture_requestStop();
   });
 
   sidebarRoot.getElementById('sidebar-bug').addEventListener('click', () => {

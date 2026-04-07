@@ -86,7 +86,7 @@ export function initBadge(onBugMark) {
 
   badgeRoot.getElementById('btn-stop').addEventListener('click', (e) => {
     e.stopPropagation();
-    chrome.runtime.sendMessage({ type: 'stop_recording' });
+    if (window.__bugCapture_requestStop) window.__bugCapture_requestStop();
   });
 
   // Drag functionality

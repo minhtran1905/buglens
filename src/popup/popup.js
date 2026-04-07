@@ -21,14 +21,12 @@ async function init() {
 
 btnRecord.addEventListener('click', async () => {
   if (isRecording) {
-    const response = await sendMessage({ type: MSG.STOP_RECORDING });
-    setRecordingUI(false);
-    if (response?.sessionId) {
-      chrome.tabs.create({
-        url: chrome.runtime.getURL(`src/report/report.html?session=${response.sessionId}`),
-      });
+    // Send message to content script to show the stop dialog
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id) {
+      chrome.tabs.sendMessage(tab.id, { type: MSG.SHOW_STOP_DIALOG });
     }
-    await loadSessions();
+    window.close();
   } else {
     await sendMessage({ type: MSG.START_RECORDING });
     setRecordingUI(true, 0);

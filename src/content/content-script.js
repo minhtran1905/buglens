@@ -3,6 +3,7 @@ import { generateSelector, getDomSnippet, describeElement, getInputLabel, maskPa
 import { initBadge, updateBadgeStepCount, showBadge, hideBadge } from './ui-badge.js';
 import { initSidebar, addStepToSidebar, showSidebar, hideSidebar } from './ui-sidebar.js';
 import { showBugDialog } from './ui-bug-dialog.js';
+import { showStopDialog } from './ui-stop-dialog.js';
 
 let isRecording = false;
 let stepCount = 0;
@@ -216,6 +217,33 @@ export function markBug() {
 
 window.__bugCapture_markBug = markBug;
 
+// --- Stop with dialog ---
+
+function requestStop() {
+  showStopDialog((result) => {
+    const msg = { type: MSG.STOP_RECORDING };
+    if (result.hasBug) {
+      msg.bugDescription = result.description;
+    }
+    chrome.runtime.sendMessage(msg, (response) => {
+      if (response?.sessionId) {
+        chrome.tabs.create({
+          url: chrome.runtime.getURL(`src/report/report.html?session=${response.sessionId}`),
+        });
+      }
+    });
+    // Cleanup UI immediately
+    isRecording = false;
+    document.removeEventListener('click', onClickCapture, true);
+    document.removeEventListener('input', onInputCapture, true);
+    window.removeEventListener('scroll', onScrollCapture);
+    hideBadge();
+    hideSidebar();
+  });
+}
+
+window.__bugCapture_requestStop = requestStop;
+
 // --- Start/stop ---
 
 function startRecording() {
@@ -250,6 +278,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: true });
   } else if (message.type === MSG.GET_STATUS) {
     sendResponse({ isRecording, stepCount });
+  } else if (message.type === MSG.SHOW_STOP_DIALOG) {
+    if (isRecording) {
+      requestStop();
+    }
+    sendResponse({ ok: true });
   }
   return true;
 });
