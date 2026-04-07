@@ -17,6 +17,8 @@ export const MSG = {
   BUG_MARKED: 'bug_marked',
   RECORDING_STARTED: 'recording_started',
   RECORDING_STOPPED: 'recording_stopped',
+  SHOW_STOP_DIALOG: 'show_stop_dialog',
+  UPDATE_SESSION: 'update_session',
   GET_REPORT: 'get_report',
   GET_SESSIONS: 'get_sessions',
   DELETE_SESSION: 'delete_session',
