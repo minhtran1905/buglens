@@ -136,14 +136,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case MSG.STOP_RECORDING: {
         const targetTabId = message.tabId || tabId;
         const bugDesc = message.bugDescription || null;
+        let result;
         if (!targetTabId) {
           const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-          const result = await stopRecording(activeTab?.id, bugDesc);
-          sendResponse({ ok: true, ...result });
+          result = await stopRecording(activeTab?.id, bugDesc);
         } else {
-          const result = await stopRecording(targetTabId, bugDesc);
-          sendResponse({ ok: true, ...result });
+          result = await stopRecording(targetTabId, bugDesc);
         }
+        // Open report page if requested
+        if (message.openReport && result?.sessionId) {
+          chrome.tabs.create({
+            url: chrome.runtime.getURL(`src/report/report.html?session=${result.sessionId}`),
+          });
+        }
+        sendResponse({ ok: true, ...result });
         break;
       }
 

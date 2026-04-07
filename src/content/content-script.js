@@ -221,18 +221,11 @@ window.__bugCapture_markBug = markBug;
 
 function requestStop() {
   showStopDialog((result) => {
-    const msg = { type: MSG.STOP_RECORDING };
+    const msg = { type: MSG.STOP_RECORDING, openReport: true };
     if (result.hasBug) {
       msg.bugDescription = result.description;
     }
-    chrome.runtime.sendMessage(msg, (response) => {
-      if (response?.sessionId) {
-        window.open(
-          chrome.runtime.getURL(`src/report/report.html?session=${response.sessionId}`),
-          '_blank'
-        );
-      }
-    });
+    chrome.runtime.sendMessage(msg);
     // Cleanup UI immediately
     isRecording = false;
     document.removeEventListener('click', onClickCapture, true);
